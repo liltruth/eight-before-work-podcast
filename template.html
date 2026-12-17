@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eight Before Work · What’s hot on X today?</title>
+<meta name="description" content="Eight stories, fifteen minutes. Daily AI, cybersecurity, science and math from conversations on X. AI-generated narration.">
+<link rel="alternate" type="application/rss+xml" title="Eight Before Work" href="feed.xml">
+<link rel="icon" href="cover.png"><meta property="og:image" content="https://liltruth.github.io/eight-before-work-podcast/cover.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101615;color:#f8f7ed;font:17px/1.55 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;display:grid;grid-template-columns:36% 1fr;gap:7%;padding:5vw 30px 80px}
+aside{align-self:start;position:sticky;top:4vh}img{width:100%;display:block;border:1px solid #3b4945;border-radius:12px}
+h1,h2{letter-spacing:-.035em;line-height:1.08;text-wrap:balance}h1{font-size:1.48rem;margin:26px 0 12px}
+h2{font-size:clamp(1.65rem,3vw,2.3rem);margin:16px 0}p,small,li{color:#c4d2ca}p{margin:0 0 20px}
+a,button,summary{color:#b6f266;cursor:pointer}a{text-underline-offset:4px}a:hover,button:hover,summary:hover{color:white}
+header{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:1.1px;color:#b6f266}
+article{padding:12px 0 38px;margin-bottom:32px;border-bottom:1px solid #41514b}
+audio{width:100%;margin:4px 0 14px}details{border-top:1px solid #35453e;padding:10px 0}summary{font-size:1rem}
+button{font:inherit;background:none;border:0;padding:0}button.jump{display:block;text-align:left;color:#e1e8e5;padding:9px 0;font-size:.94rem}
+b{color:#77d9ed;font:14px monospace;margin-right:9px}footer,nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+footer{justify-content:space-between;margin-top:15px;font-size:14px}small{font-size:.86rem}aside p{font-size:.95rem}
+nav button{color:#101615;background:#b6f266;font-weight:650;font-size:.9rem;padding:10px 16px;border-radius:28px}
+nav button:hover{color:#101615;background:white}aside details{margin:15px 0 0}aside summary,nav a{font-size:.91rem}
+@media(max-width:720px){main{display:block;padding:22px}aside{position:static;margin-bottom:24px}img{width:27%;float:left;margin:0 15px 12px 0}h1{margin:6px 0 8px;font-size:1.32rem}nav{clear:both}}
+</style></head>
+<body><main><aside>
+<img src="cover.png" alt="Eight Before Work"><h1>What’s hot on X today?</h1>
+<p>Eight stories in fifteen minutes. Start your morning with AI, cybersecurity, science and math. Researched with Grok and narrated by an AI voice.</p>
+<nav><button id="copy">Copy podcast URL</button><a href="feed.xml">RSS</a><a href="https://www.youtube.com/@EightBeforeWork">YouTube</a></nav>
+<details><summary>Listen in Apple Podcasts</summary><p>Copy the podcast URL. In Apple Podcasts, open Library, tap the three dots, choose “Follow a Show by URL” and paste the link.</p></details>
+</aside><section aria-label="Episodes"><!-- PLAYERS --></section></main>
+<script>
+const copy=document.querySelector('#copy')
+copy.onclick=async()=>{const link=new URL('feed.xml',location.href).href
+ try{await navigator.clipboard.writeText(link);copy.textContent='URL copied ✓'}catch{window.prompt('Copy the podcast URL',link)}}
+document.addEventListener('play',event=>document.querySelectorAll('audio').forEach(a=>{if(a!==event.target)a.pause()}),true)
+document.querySelectorAll('button.jump').forEach(b=>b.onclick=()=>{const player=b.closest('article').querySelector('audio');player.currentTime=Number(b.dataset.sec);player.play()})
+</script></body></html>

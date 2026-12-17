@@ -1,0 +1,66 @@
+name: Podcast site
+on:
+  push:
+    branches: [main, 'delivery/*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  archive:
+    if: startsWith(github.ref, 'refs/heads/delivery/')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Archive the verified audio and request a site update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          day="${GITHUB_REF_NAME#delivery/}"
+          [[ "$day" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]
+          python3 sitegen.py verify
+          tag="edition-$day"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "delivery/$day.m4a" delivery/episode.json --target main --title "Eight Before Work · $day" --notes "AI-generated narration. Daily episode with eight chapters."
+          fi
+          gh release download "$tag" -D "$RUNNER_TEMP/check"
+          cmp "delivery/$day.m4a" "$RUNNER_TEMP/check/$day.m4a"
+          cmp delivery/episode.json "$RUNNER_TEMP/check/episode.json"
+          gh workflow run publish.yml --ref main
+          # Retire only the temporary delivery ref after both files match the permanent archive.
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)" == "$GITHUB_SHA" ]]; then
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$GITHUB_REF_NAME"
+          fi
+  pages:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency: podcast-site
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build podcast, audio players and RSS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 sitegen.py
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: _site
+          retention-days: 1
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
