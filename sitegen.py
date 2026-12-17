@@ -20,9 +20,9 @@ NAME = 'Eight Before Work'
 FEED = URL+'feed.xml'
 TAGLINE = 'What’s hot on X today? Eight stories in fifteen minutes.'
 NOTICE = 'This show uses AI-generated narration.'
-ABOUT = ('Follow the story behind the posts. Each morning we check eight conversations on X against '
+ABOUT = (NOTICE+' Each morning we check eight conversations on X against '
          'the reporting, data and documents behind them. AI, cybersecurity, science and math, with a '
-         'chime for each new story. ' + NOTICE + ' Grok assists with research.')
+         'chime for each new story. Grok assists with research.')
 TRAILER = dict(title='Fifteen runners and a laptop',date='2026-12-17T16:41:00+02:00', duration=83,
                chapters=[], kind='trailer',file='trailer.m4a',
                intro='How close could a laptop get to guessing fifteen runners’ oxygen readings? We checked a sports study’s spreadsheet against Blacklight’s formula, then changed one number.',
@@ -98,7 +98,7 @@ def player(m,latest):
     return f"""<article id="{filename.split('.')[0]}">
 <header>{what} &nbsp; / &nbsp; {stamp} &nbsp; / &nbsp; {clock(m['duration'])}</header>
 <h2>{escape(m['title'])}</h2><p>{escape(m['intro'])}</p>
-<audio controls preload="none" src="{filename}"></audio>
+<audio controls preload="{'metadata' if latest or m['kind']=='trailer' else 'none'}" src="{filename}"></audio>
 {('<details><summary>Jump to a story</summary>'+chapterbuttons+'</details>') if chapterbuttons else ''}
 <details><summary>Sources and links</summary><ul>{links}</ul></details>
 <footer><small>{NOTICE}</small><a download href="{filename}">Download audio ↓</a></footer></article>"""
